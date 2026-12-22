@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "description": "Synthetic, fully anonymized Apple Entitlement v2 flow for offline unit testing only.",
+    "host": "ios.es.2degreesmobile.co.nz",
+    "srcEid": "89001000000000000000000000000177",
+    "dstEid": "89002000000000000000000000000255",
+    "srcImei1": "350000000000014",
+    "srcImei2": "350000000000022",
+    "dstImei": "359999000000034",
+    "srcIccid": "8900000000000000001",
+    "newIccid": "8900000000000000002",
+    "smdpFqdn": "smdp.example.invalid"
+  },
+  "requests": {
+    "step1": [
+      {
+        "action-name": "getAuthentication",
+        "auth-type": "EAP-AKA",
+        "subscriber-id": "U1lOVEhFVElDX1NVQlNDUklCRVJfSUQ=",
+        "unique-id": "350000000000014",
+        "request-id": 3
+      },
+      {
+        "action-name": "getEntitlement",
+        "entitlement-names": ["iphone-plan-transfer"],
+        "request-id": 4
+      }
+    ],
+    "step2": [
+      {
+        "action-name": "postChallenge",
+        "payload": "U1lOVEhFVElDX0FLQV9SRVNQT05TRQ==",
+        "request-id": 7
+      },
+      {
+        "action-name": "enablePushNotification",
+        "notifications": [
+          {
+            "notification-name": "esim-profile-released",
+            "apns-token": "U1lOVEhFVElDX0FQTlNfVE9LRU4="
+          }
+        ],
+        "request-id": 8
+      }
+    ],
+    "step3": [
+      {
+        "action-name": "getAuthentication",
+        "auth-type": "EAP-AKA",
+        "subscriber-id": "U1lOVEhFVElDX1NVQlNDUklCRVJfSUQ=",
+        "unique-id": "350000000000014",
+        "token": "SYNTHETIC_SESSION_JWT",
+        "request-id": 3
+      },
+      {
+        "action-name": "transferAuthorization",
+        "retrieve-transfer-type": true,
+        "supported-capabilities": 3,
+        "target-device": {
+          "eid": "89001000000000000000000000000177",
+          "iccid-profile": [
+            {
+              "imei": "350000000000014"
+            }
+          ]
+        },
+        "request-id": 4
+      }
+    ],
+    "step4": [
+      {
+        "action-name": "getAuthentication",
+        "auth-type": "EAP-AKA",
+        "retrieve-nonce": true,
+        "subscriber-id": "U1lOVEhFVElDX1NVQlNDUklCRVJfSUQ=",
+        "unique-id": "350000000000014",
+        "request-id": 3
+      },
+      {
+        "action-name": "transferAuthorization",
+        "retrieve-token": true,
+        "supported-capabilities": 3,
+        "request-id": 4
+      }
+    ],
+    "step5": [
+      {
+        "action-name": "postChallenge",
+        "payload": "U1lOVEhFVElDX0FLQV9SRVNQT05TRV8y",
+        "euicc-signature": "U1lOVEhFVElDX1NJR05BVFVSRQ==",
+        "request-id": 6
+      },
+      {
+        "action-name": "transferAuthorization",
+        "retrieve-token": true,
+        "supported-capabilities": 3,
+        "request-id": 7
+      }
+    ],
+    "step6": [
+      {
+        "action-name": "getAuthentication",
+        "auth-type": "token",
+        "transfer-token": "SYNTHETIC_TRANSFER_TOKEN",
+        "subscriber-id": "U1lOVEhFVElDX1NVQlNDUklCRVJfSUQ=",
+        "unique-id": "350000000000022",
+        "request-id": 3
+      },
+      {
+        "action-name": "transferAuthorization",
+        "retrieve-transfer-type": true,
+        "supported-capabilities": 3,
+        "target-device": {
+          "eid": "89001000000000000000000000000177",
+          "iccid-profile": [
+            {
+              "imei": "350000000000022"
+            }
+          ],
+          "device-type": "iPhone",
+          "sim-alliance-profile-version": "2.3.1",
+          "gsma-sgp22-version": "2.3.0"
+        },
+        "request-id": 4
+      }
+    ],
+    "step7": [
+      {
+        "action-name": "getAuthentication",
+        "auth-type": "token",
+        "transfer-token": "SYNTHETIC_TRANSFER_TOKEN",
+        "subscriber-id": "U1lOVEhFVElDX1NVQlNDUklCRVJfSUQ=",
+        "unique-id": "350000000000022",
+        "request-id": 4
+      },
+      {
+        "action-name": "enablePushNotification",
+        "notifications": [
+          {
+            "notification-name": "esim-profile-released",
+            "apns-token": "U1lOVEhFVElDX0FQTlNfVE9LRU4="
+          }
+        ],
+        "request-id": 5
+      },
+      {
+        "action-name": "transferSIMService",
+        "transfer-flow-type": "postbuddy:realtime",
+        "source-device": {
+          "eid": "00000000000000000000000000000000",
+          "iccid-profile": [
+            {
+              "iccid": "8900000000000000001"
+            }
+          ]
+        },
+        "target-device": {
+          "eid": "89001000000000000000000000000177",
+          "iccid-profile": [
+            {
+              "imei": "350000000000022"
+            }
+          ],
+          "device-type": "iPhone",
+          "sim-alliance-profile-version": "2.3.1",
+          "gsma-sgp22-version": "2.3.0"
+        },
+        "request-id": 6
+      }
+    ]
+  },
+  "responses": {
+    "step5": [
+      {
+        "response-id": 6,
+        "status": 6000,
+        "token": "SYNTHETIC_REFRESHED_JWT"
+      },
+      {
+        "response-id": 7,
+        "status": 6000,
+        "transfer-token": "gAAAAAB_SYNTHETIC_TRANSFER_TOKEN_VALUE",
+        "expiration-time": "2026-12-24T00:00:00+00:00"
+      }
+    ],
+    "step7": [
+      {
+        "response-id": 4,
+        "status": 6000,
+        "token": "SYNTHETIC_FINAL_JWT"
+      },
+      {
+        "response-id": 5,
+        "status": 6000,
+        "notifications-response": [
+          {
+            "notification-name": "esim-profile-released",
+            "notification-status": 6100
+          }
+        ]
+      },
+      {
+        "response-id": 6,
+        "status": 6000,
+        "iccid-profile": [
+          {
+            "iccid": "8900000000000000002",
+            "imei": "350000000000022",
+            "profile-released": false
+          }
+        ],
+        "alt-smdp-fqdn": "smdp.example.invalid",
+        "use-ds": false
+      }
+    ],
+    "error": [
+      {
+        "response-id": 6,
+        "status": 6101
+      }
+    ]
+  }
+}

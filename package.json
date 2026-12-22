@@ -1,0 +1,12 @@
+{
+  "name": "surge-esim-transfer-mitm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Surge module scaffold for debugging gzip-compressed Apple Entitlement v2 JSON traffic",
+  "scripts": {
+    "test": "node --test test/module.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
