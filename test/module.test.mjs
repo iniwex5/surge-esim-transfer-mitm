@@ -22,12 +22,17 @@ const fixture = JSON.parse(
 function makeEnv() {
   const logs = [];
   const notifications = [];
+  const store = {};
   return {
     logs,
     notifications,
+    store,
     log: (msg) => logs.push(msg),
-    notify: (title, subtitle, body) =>
-      notifications.push({ title, subtitle, body })
+    notify: (title, subtitle, body, options) =>
+      notifications.push({ title, subtitle, body, options }),
+    writeStore: (key, value) => {
+      store[key] = String(value);
+    }
   };
 }
 
@@ -237,12 +242,24 @@ test("processResponse extracts LPA code from gzip and plain JSON and stays read-
     `host=${fixture.meta.host}`,
     envGz
   );
+  const expectedLpa = `LPA:1$${fixture.meta.smdpFqdn}$`;
   assert.deepEqual(retGz, {});
   assert.equal(envGz.notifications.length, 1);
-  assert.equal(
-    envGz.notifications[0].subtitle,
-    `LPA:1$${fixture.meta.smdpFqdn}$`
-  );
+  assert.equal(envGz.notifications[0].subtitle, expectedLpa);
+  assert.deepEqual(envGz.notifications[0].options, {
+    action: "clipboard",
+    text: expectedLpa
+  });
+  assert.equal(envGz.store.entitlement_last_lpa_code, expectedLpa);
+  const savedProfile = JSON.parse(envGz.store.entitlement_last_profile_json);
+  assert.equal(savedProfile.lpa_code, expectedLpa);
+  assert.equal(savedProfile.alt_smdp_fqdn, fixture.meta.smdpFqdn);
+  assert.equal(savedProfile.iccid, fixture.meta.newIccid);
+  assert.equal(savedProfile.use_ds, false);
+  assert.equal(savedProfile.profile_released, false);
+  assert.equal(savedProfile.status, 6000);
+  assert.equal(savedProfile.host, fixture.meta.host);
+  assert.ok(savedProfile.updated_at);
 
   const envPlain = makeEnv();
   const retPlain = resMod.processResponse(
@@ -253,6 +270,11 @@ test("processResponse extracts LPA code from gzip and plain JSON and stays read-
   );
   assert.deepEqual(retPlain, {});
   assert.equal(envPlain.notifications.length, 1);
+  assert.deepEqual(envPlain.notifications[0].options, {
+    action: "clipboard",
+    text: expectedLpa
+  });
+  assert.equal(envPlain.store.entitlement_last_lpa_code, expectedLpa);
 
   const envToken = makeEnv();
   resMod.processResponse(
@@ -273,6 +295,8 @@ test("processResponse extracts LPA code from gzip and plain JSON and stays read-
   );
   assert.equal(envErr.notifications.length, 1);
   assert.equal(envErr.notifications[0].subtitle, "status 6101");
+  assert.equal(envErr.notifications[0].options, undefined);
+  assert.equal(envErr.store.entitlement_last_lpa_code, undefined);
 });
 
 test("Surge module files declare every placeholder and never enable wildcard MITM", () => {

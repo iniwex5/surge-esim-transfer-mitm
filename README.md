@@ -6,7 +6,7 @@
 
 - 仅针对指定的 Entitlement 域名启用 `[MITM]`，**不使用通配符 `*`**，避免误拦截 GSMA SM-DP+ 域名（如 `*.go-esim.com`）导致 `-67843` 根证书错误。
 - 请求脚本内置零依赖纯 JS 的 RFC 1951/1952 `gzip` / `gunzip`、`CRC32`、UTF-8 编解码与 `EID`（ISO 7064 `mod 97 == 1`）/ `IMEI`（Luhn）校验函数，适配 Surge `binary-body-mode=true`（JavaScriptCore）。
-- 响应脚本以**只读方式**解析 JSON 数组，在捕获到 `alt-smdp-fqdn` 时通过 `$notification.post` 弹出可直接复制的 `LPA:1$<alt-smdp-fqdn>$` 提示，并对非 `[6000, 6100, 6302]` 状态码告警。
+- 响应脚本以**只读方式**解析 JSON 数组，在捕获到 `alt-smdp-fqdn` 时通过 `$notification.post` 弹出 `LPA:1$<alt-smdp-fqdn>$`（支持点击通知一键复制到剪贴板），并写入 `$persistentStore` 以便后续回查，同时对非 `[6000, 6100, 6302]` 状态码告警。
 - 请求脚本保留 `customMapper` 扩展钩子，可在本地按需注入自定义 JSON 映射逻辑（含自动保护 `postChallenge` 阶段不被修改）。
 
 ## 目录结构
@@ -50,6 +50,15 @@ surge-esim-transfer-mitm/
 | `target_imei` | 空 | 可选，供本地 `customMapper` 使用（脚本内置 `isValidImei` Luhn 校验） |
 | `rewrite_step3` | `true` | 可选开关，供本地 `customMapper` 判断是否同时处理预检阶段 |
 | `script_base_url` | GitHub Raw 占位 URL | 仅远程版 `.sgmodule` 使用 |
+
+## 响应通知一键复制与持久化
+
+`scripts/entitlement-response-logger.js` 在捕获到 `alt-smdp-fqdn` 或 `iccid-profile` 时：
+
+- 通过 `$notification.post(..., { action: "clipboard", text: lpaCode })` 发送系统通知（需 **Surge iOS 5.11.0+ / Mac 5.7.0+**），点击通知即可将 `LPA:1$<alt-smdp-fqdn>$` 复制到剪贴板。
+- 通过 `$persistentStore.write` 持久化保存最近一次结果（防止划掉通知后丢失）：
+  - `entitlement_last_lpa_code`：最近一次提取的 `LPA:1$<alt-smdp-fqdn>$` 字符串（仅在存在 `alt-smdp-fqdn` 时写入）。
+  - `entitlement_last_profile_json`：包含 `lpa_code`、`alt_smdp_fqdn`、`iccid`、`use_ds`、`profile_released`、`status`、`host`、`updated_at` 的 JSON 字符串。
 
 ## MITM 与 SM-DP+ 注意事项
 

@@ -342,6 +342,7 @@
   function processResponse(request, response, argStr, env) {
     var logger = env && env.log ? env.log : function () {};
     var notify = env && env.notify ? env.notify : function () {};
+    var writeStore = env && env.writeStore ? env.writeStore : function () {};
 
     var expectedHost = parseHostArg(argStr).toLowerCase();
     var reqHost = extractHostname((request && request.url) || "");
@@ -430,10 +431,33 @@
           .join(" ");
 
         logger("[entitlement-response] profile result: " + details);
+        if (lpaCode) {
+          writeStore("entitlement_last_lpa_code", lpaCode);
+        }
+        writeStore(
+          "entitlement_last_profile_json",
+          JSON.stringify({
+            lpa_code: lpaCode || null,
+            alt_smdp_fqdn: smdp || null,
+            iccid: first.iccid || null,
+            use_ds: item["use-ds"] !== undefined ? item["use-ds"] : null,
+            profile_released:
+              first["profile-released"] !== undefined
+                ? first["profile-released"]
+                : null,
+            status: status !== undefined ? status : null,
+            host: reqHost,
+            updated_at: new Date().toISOString()
+          })
+        );
+        var notifyOptions = lpaCode
+          ? { action: "clipboard", text: lpaCode }
+          : undefined;
         notify(
           "Entitlement Profile Result",
           lpaCode || smdp || "status " + status,
-          details
+          details,
+          notifyOptions
         );
       }
     }
@@ -450,12 +474,24 @@
       log: function (msg) {
         if (typeof console !== "undefined" && console.log) console.log(msg);
       },
-      notify: function (title, subtitle, body) {
+      notify: function (title, subtitle, body, options) {
         if (
           typeof $notification !== "undefined" &&
           typeof $notification.post === "function"
         ) {
-          $notification.post(title, subtitle, body);
+          if (options !== undefined) {
+            $notification.post(title, subtitle, body, options);
+          } else {
+            $notification.post(title, subtitle, body);
+          }
+        }
+      },
+      writeStore: function (key, value) {
+        if (
+          typeof $persistentStore !== "undefined" &&
+          typeof $persistentStore.write === "function"
+        ) {
+          $persistentStore.write(String(value), key);
         }
       }
     };
