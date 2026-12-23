@@ -36,8 +36,11 @@ surge-esim-transfer-mitm/
 
 ### 方式 B：远程 URL 导入
 
-1. 将仓库推送到你的 Git 托管仓库。
-2. 导入 `modules/entitlement-debug.sgmodule`，并将模块参数 `script_base_url` 改为你的 Raw 脚本目录 URL（不含末尾 `/`）。
+1. 在 Surge 的 **模块 → 安装新模块** 中直接填入以下 Raw URL：
+   ```text
+   https://raw.githubusercontent.com/iniwex5/surge-esim-transfer-mitm/main/modules/entitlement-debug.sgmodule
+   ```
+2. 默认 `script_base_url` 已指向 `https://raw.githubusercontent.com/iniwex5/surge-esim-transfer-mitm/main/scripts`（如需 fork 自托管，改为你自己的 Raw 脚本目录 URL，不含末尾 `/`）。
 3. 更新脚本后，在 Surge 模块列表中点击刷新外部资源 / Reload 生效。
 
 ## 模块参数说明
@@ -49,7 +52,7 @@ surge-esim-transfer-mitm/
 | `target_eid` | 空 | 可选，供本地 `customMapper` 使用（脚本内置 `isValidEid` `mod 97 == 1` 校验） |
 | `target_imei` | 空 | 可选，供本地 `customMapper` 使用（脚本内置 `isValidImei` Luhn 校验） |
 | `rewrite_step3` | `true` | 可选开关，供本地 `customMapper` 判断是否同时处理预检阶段 |
-| `script_base_url` | GitHub Raw 占位 URL | 仅远程版 `.sgmodule` 使用 |
+| `script_base_url` | `https://raw.githubusercontent.com/iniwex5/surge-esim-transfer-mitm/main/scripts` | 仅远程版 `.sgmodule` 使用 |
 
 ## 响应通知一键复制与持久化
 

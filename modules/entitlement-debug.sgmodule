@@ -1,7 +1,7 @@
 #!name=Entitlement GZIP JSON Debug (Remote)
 #!desc=Read-only Surge debug module for gzip-compressed Apple Entitlement v2 JSON traffic. Scopes MITM strictly to the configured entitlement hostname and extracts LPA activation info from responses.
 #!category=eSIM
-#!arguments=host:ios.es.2degreesmobile.co.nz,dry_run:true,target_eid:,target_imei:,rewrite_step3:true,script_base_url:https://raw.githubusercontent.com/YOUR_ORG/surge-esim-transfer-mitm/main/scripts
+#!arguments=host:ios.es.2degreesmobile.co.nz,dry_run:true,target_eid:,target_imei:,rewrite_step3:true,script_base_url:https://raw.githubusercontent.com/iniwex5/surge-esim-transfer-mitm/main/scripts
 #!arguments-desc=host: Entitlement server hostname (never use *). dry_run: Keep true for read-only logging. target_eid / target_imei / rewrite_step3: Optional parameters passed to custom mappers. script_base_url: Base URL hosting the JS scripts.
 
 [MITM]
