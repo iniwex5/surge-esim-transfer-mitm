@@ -1,8 +1,8 @@
 #!name=Entitlement GZIP JSON Debug (Local)
 #!desc=Local-script Surge debug module for gzip-compressed Apple Entitlement v2 JSON traffic. Copy the JS files next to this module in Surge Mac's config directory before enabling.
 #!category=eSIM
-#!arguments=host:ios.es.2degreesmobile.co.nz,dry_run:true,target_eid:,target_imei:,rewrite_step3:true
-#!arguments-desc=host: Entitlement server hostname (never use *). dry_run: Keep true for read-only logging. target_eid / target_imei / rewrite_step3: Optional parameters passed to custom mappers.
+#!arguments=host:ios.es.2degreesmobile.co.nz,dry_run:true,target_eid:none,target_imei:none,rewrite_step3:true
+#!arguments-desc=host: Entitlement server hostname (never use *). dry_run: Keep true for read-only logging. target_eid / target_imei: Set to none when unused. rewrite_step3: Optional flag passed to custom mappers.
 
 [MITM]
 hostname = %APPEND% {{{host}}}

@@ -504,6 +504,15 @@
     }
   }
 
+  function normalizeOptionalArg(value) {
+    var clean = String(value || "").replace(/\s+/g, "");
+    var lower = clean.toLowerCase();
+    if (!clean || lower === "none" || lower === "null" || clean === "-") {
+      return "";
+    }
+    return clean;
+  }
+
   function parseArgs(argStr) {
     var raw = {};
     if (typeof argStr === "string" && argStr.trim().length > 0) {
@@ -523,8 +532,8 @@
       host: raw.host || "ios.es.2degreesmobile.co.nz",
       dry_run: parseBool(raw.dry_run, true),
       rewrite_step3: parseBool(raw.rewrite_step3, true),
-      target_eid: (raw.target_eid || "").replace(/\s+/g, ""),
-      target_imei: (raw.target_imei || "").replace(/\s+/g, ""),
+      target_eid: normalizeOptionalArg(raw.target_eid),
+      target_imei: normalizeOptionalArg(raw.target_imei),
       raw: raw
     };
   }

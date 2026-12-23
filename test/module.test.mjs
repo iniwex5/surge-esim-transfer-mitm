@@ -119,6 +119,12 @@ test("isValidEid and isValidImei validate checksums accurately", () => {
   assert.equal(reqMod.isValidImei(fixture.meta.dstImei), true);
   assert.equal(reqMod.isValidImei("359999000000030"), false);
   assert.equal(reqMod.isValidImei("35999900000003a"), false);
+
+  const parsedNone = reqMod.parseArgs(
+    "host=ios.es.2degreesmobile.co.nz&target_eid=none&target_imei=NONE&dry_run=true"
+  );
+  assert.equal(parsedNone.target_eid, "");
+  assert.equal(parsedNone.target_imei, "");
 });
 
 test("processRequest defaults to read-only observation and protects postChallenge", () => {
@@ -312,13 +318,20 @@ test("Surge module files declare every placeholder and never enable wildcard MIT
       .find((line) => line.startsWith("#!arguments="));
     assert.ok(argsLine, `${rel} missing #!arguments`);
 
-    const declared = new Set(
-      argsLine
-        .slice("#!arguments=".length)
-        .split(",")
-        .map((pair) => pair.split(":")[0].trim())
-        .filter(Boolean)
-    );
+    const argPairs = argsLine
+      .slice("#!arguments=".length)
+      .split(",")
+      .map((pair) => pair.trim())
+      .filter(Boolean);
+    for (const pair of argPairs) {
+      assert.match(
+        pair,
+        /^[A-Za-z0-9_]+:[^,:]+$/,
+        `${rel} has invalid #!arguments entry: ${pair}`
+      );
+    }
+
+    const declared = new Set(argPairs.map((pair) => pair.split(":")[0]));
 
     const placeholders = [...content.matchAll(/\{\{\{([^}]+)\}\}\}/g)].map(
       (m) => m[1]

@@ -40,7 +40,7 @@ surge-esim-transfer-mitm/
    ```text
    https://raw.githubusercontent.com/iniwex5/surge-esim-transfer-mitm/main/modules/entitlement-debug.sgmodule
    ```
-2. 默认 `script_base_url` 已指向 `https://raw.githubusercontent.com/iniwex5/surge-esim-transfer-mitm/main/scripts`（如需 fork 自托管，改为你自己的 Raw 脚本目录 URL，不含末尾 `/`）。
+2. 脚本地址已直接指向 `iniwex5/surge-esim-transfer-mitm` 仓库的 `main/scripts` 目录（如需 fork 自托管，修改 `.sgmodule` 中的 `script-path` 即可）。
 3. 更新脚本后，在 Surge 模块列表中点击刷新外部资源 / Reload 生效。
 
 ## 模块参数说明
@@ -49,10 +49,9 @@ surge-esim-transfer-mitm/
 |---|---|---|
 | `host` | `ios.es.2degreesmobile.co.nz` | 目标 Entitlement 服务器域名；`[MITM]` 严格限定为该域名 |
 | `dry_run` | `true` | `true` 时即使挂接了 `customMapper` 也只记录日志、不修改请求体 |
-| `target_eid` | 空 | 可选，供本地 `customMapper` 使用（脚本内置 `isValidEid` `mod 97 == 1` 校验） |
-| `target_imei` | 空 | 可选，供本地 `customMapper` 使用（脚本内置 `isValidImei` Luhn 校验） |
+| `target_eid` | `none` | 可选，填 `none` 表示未指定；供本地 `customMapper` 使用（脚本内置 `isValidEid` `mod 97 == 1` 校验） |
+| `target_imei` | `none` | 可选，填 `none` 表示不修改 IMEI；供本地 `customMapper` 使用（脚本内置 `isValidImei` Luhn 校验） |
 | `rewrite_step3` | `true` | 可选开关，供本地 `customMapper` 判断是否同时处理预检阶段 |
-| `script_base_url` | `https://raw.githubusercontent.com/iniwex5/surge-esim-transfer-mitm/main/scripts` | 仅远程版 `.sgmodule` 使用 |
 
 ## 响应通知一键复制与持久化
 
